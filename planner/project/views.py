@@ -10,11 +10,14 @@ from rest_framework.views import APIView
 from planner.utils import generate_tasks
 from rest_framework.response import Response
 from django.db import transaction
+from .paginations import CustomPagination
 
 class ProjectListCreateView(ListCreateAPIView):
     queryset = Project.objects.filter(active_status=True)
     serializer_class = ProjectSerializer
+    pagination_class = CustomPagination
     authentication_classes = [JWTAuthentication]
+    
 
     def get_permissions(self):
         permissions = []
@@ -28,6 +31,7 @@ class ProjectRetrieveUpdateDestroyView(RetrieveUpdateDestroyAPIView):
     queryset = Project.objects.filter(active_status=True)
     serializer_class = ProjectSerializer
     lookup_field = 'uuid'
+    pagination_class = CustomPagination
     authentication_classes = [JWTAuthentication]
     def get_permissions(self):
             permissions = []
@@ -44,6 +48,7 @@ class ProjectRetrieveUpdateDestroyView(RetrieveUpdateDestroyAPIView):
 class AssignedProjectListCreateView(ListCreateAPIView):
     queryset = AssignedProject.objects.filter(active_status=True).select_related('project','coordinator').prefetch_related('developers')
     serializer_class = AssignedProjectSerializer
+    pagination_class = CustomPagination
     authentication_classes = [JWTAuthentication]
     def get_permissions(self):
             permissions = []
@@ -63,6 +68,7 @@ class AssignedProjectRetrieveUpdateDestroyView(RetrieveUpdateDestroyAPIView):
     queryset = AssignedProject.objects.filter(active_status=True).select_related('project','coordinator').prefetch_related('developers')
     serializer_class = AssignedProjectSerializer
     lookup_field = 'uuid'
+    pagination_class = CustomPagination
     authentication_classes = [JWTAuthentication]
     def get_permissions(self):
             permissions = []
@@ -94,6 +100,7 @@ class AssignedProjectRetrieveUpdateDestroyView(RetrieveUpdateDestroyAPIView):
 
 class TaskListCreateView(ListCreateAPIView):
      serializer_class = TaskSerializer
+     pagination_class = CustomPagination
      def get_queryset(self):
           assigned_project_uuid = self.request.query_params.get('apuuid')
           assigned_project = AssignedProject.objects.get(uuid=assigned_project_uuid)
@@ -103,6 +110,7 @@ class TaskListCreateView(ListCreateAPIView):
 class TaskRetrieveUpdateDestroyView(RetrieveUpdateDestroyAPIView):
      queryset = Task.objects.filter(active_status=True).select_related('assigned_project','assigned_to')
      serializer_class = TaskSerializer
+     pagination_class = CustomPagination
      lookup_field = 'uuid'
      def perform_destroy(self, instance):
         instance.active_status = False
